@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Arrange Stride photos</title>
+<style>
+:root{--ink:#161616;--blue:#3E71FF;--green:#9EF980;--b10:#ECF1FF;--grad:linear-gradient(120deg,#9EF980 0%,#B9ECD5 34%,#8DB4FF 68%,#3E71FF 100%)}
+*{box-sizing:border-box}body{margin:0;font-family:Montserrat,'Segoe UI',system-ui,Arial,sans-serif;background:#fff;color:var(--ink);line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 80px}
+header{background:var(--ink);color:#fff;border-radius:28px;padding:28px 30px;margin-bottom:18px}
+header h1{margin:0 0 8px;font-size:clamp(1.6rem,4vw,2.4rem);letter-spacing:-.03em}
+header ol{margin:12px 0 0;padding-left:20px;color:#C7CCD6}header li{margin:4px 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tabs button,.act button{font:800 .95rem inherit;font-family:inherit;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;background:var(--b10);color:var(--blue)}
+.tabs button.on,.act button.main{background:var(--grad);color:var(--ink)}
+h2{font-size:1.15rem;margin:26px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.t{position:relative;border-radius:16px;overflow:hidden;background:var(--b10);cursor:grab;border:3px solid transparent}
+.t.over{border-color:var(--blue)}.t.drag{opacity:.4}
+.t img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;pointer-events:none}
+.n{position:absolute;top:8px;left:8px;background:var(--ink);color:#fff;border-radius:999px;font-size:.78rem;font-weight:800;padding:2px 10px}
+.bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:4px;padding:6px;background:linear-gradient(transparent,rgba(22,22,22,.75))}
+.bar button{border:0;border-radius:999px;width:34px;height:34px;font-size:1rem;font-weight:800;cursor:pointer;background:#fff;color:var(--ink)}
+.bar button.x{background:var(--ink);color:#fff}.bar button.add{background:var(--grad);width:auto;padding:0 14px}
+.empty{color:#5D6472;padding:14px 0}
+textarea{width:100%;min-height:200px;border:2px solid var(--b10);border-radius:16px;padding:14px;font:13px/1.5 'Courier New',monospace}
+.act{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.ok{color:#127a2d;font-weight:700;margin-left:6px}
+</style></head><body><div class="wrap">
+<header><h1>Arrange your Stride photos</h1><p>Drag photos into the order you want. Nothing here changes your live site until you paste the result into GitHub.</p>
+<ol><li>Pick a gallery below, then drag a photo to a new spot. On a phone, use the ← and → buttons.</li><li>Press ✕ to hide a photo. Photos you hide appear under "Not in the gallery" and can be added back with +.</li><li>Press "Copy new order" (or "Download file").</li><li>On GitHub, open <b>assets/gallery-order.js</b>, press the pencil, select everything, paste, then "Commit changes". The site updates in about a minute.</li></ol></header>
+<div class="tabs" id="tabs"></div>
+<h2 id="h1"></h2><div class="grid" id="inn"></div>
+<h2>Not in the gallery</h2><div class="grid" id="out"></div><p class="empty" id="none" hidden>Every photo is in the gallery.</p>
+<h2>Your new file</h2><div class="act"><button class="main" id="copy">Copy new order</button><button id="dl">Download file</button><span class="ok" id="ok"></span></div>
+<textarea id="txt" readonly></textarea></div>
+<script src="../assets/gallery-order.js"></script>
+<script>
+var ALL={"championship": ["champ-3477", "champ-3479", "champ-3481", "champ-3486", "champ-3488", "champ-3490", "champ-3491", "champ-3492", "champ-3496", "champ-3504", "champ-3508", "champ-3509", "champ-3510", "champ-3513", "champ-3514", "champ-3515", "champ-3517", "champ-3518", "champ-3519", "champ-3520", "champ-3521", "champ-3523", "champ-3525", "champ-3526", "champ-3527", "champ-3528", "champ-3529", "champ-3562", "champ-3567", "champ-3572"], "mtm": ["mtm-3259", "mtm-3261", "mtm-3262", "mtm-3906", "mtm-4921", "mtm-5463", "mtm-5465", "mtm-5468", "mtm-5471", "mtm-5476", "mtm-5480", "mtm-5481", "mtm-5482", "mtm-5483", "mtm-5484", "mtm-5485", "mtm-5487", "mtm-5490", "mtm-5491", "mtm-5492"], "jogs": ["jog-0127", "jog-0249", "jog-0786", "jog-0803", "jog-0922"]};
+var NAMES={championship:"Stride Championship",mtm:"Miles That Matter",jogs:"Early morning jogs"};
+var HEAD="/* ==========================================================\n   STRIDE PHOTO ORDER\n   The photos on the Community & Events page appear in the order listed here.\n   - To change the order: move a line up or down. Keep the quotes, and keep a comma at the end of every line except the last one in each list.\n   - To hide a photo: delete its line.\n   - To add a photo: put the JPG in assets/img/ and add a line with its file name, without .jpg.\n   Easier: open tools/arrange-photos.html on your computer, drag the photos into the order you like, then paste the result over this file.\n   ========================================================== */\n";
+var S=JSON.parse(JSON.stringify(window.STRIDE_GALLERIES||ALL)),key="championship",dragI=null;
+function text(){function b(k){return "  "+k+": [\n"+S[k].map(function(n){return '    "'+n+'"'}).join(",\n")+"\n  ]"}
+return HEAD+"window.STRIDE_GALLERIES = {\n"+["championship","mtm","jogs"].map(b).join(",\n")+"\n};\n"}
+function mv(i,j){if(j<0||j>=S[key].length)return;var a=S[key].splice(i,1)[0];S[key].splice(j,0,a);draw()}
+function draw(){
+document.getElementById("tabs").innerHTML=Object.keys(NAMES).map(function(k){return '<button class="'+(k===key?'on':'')+'" data-k="'+k+'">'+NAMES[k]+' ('+S[k].length+')</button>'}).join("");
+document.getElementById("h1").textContent="In the gallery: "+NAMES[key];
+var inn=document.getElementById("inn");inn.innerHTML=S[key].map(function(n,i){return '<div class="t" draggable="true" data-i="'+i+'"><img src="../assets/img/'+n+'.jpg" alt=""><span class="n">'+(i+1)+'</span><div class="bar"><button data-a="l" data-i="'+i+'" aria-label="Move earlier">&#8592;</button><button class="x" data-a="x" data-i="'+i+'" aria-label="Hide">&#10005;</button><button data-a="r" data-i="'+i+'" aria-label="Move later">&#8594;</button></div></div>'}).join("");
+var rest=ALL[key].filter(function(n){return S[key].indexOf(n)<0});
+document.getElementById("out").innerHTML=rest.map(function(n){return '<div class="t"><img src="../assets/img/'+n+'.jpg" alt=""><div class="bar"><button class="add" data-a="add" data-n="'+n+'">+ Add</button></div></div>'}).join("");
+document.getElementById("none").hidden=rest.length>0;
+document.getElementById("txt").value=text()}
+document.addEventListener("click",function(e){var t=e.target.closest("[data-k]");if(t){key=t.dataset.k;draw();return}
+var b=e.target.closest("[data-a]");if(!b)return;var i=+b.dataset.i,a=b.dataset.a;
+if(a==="l")mv(i,i-1);if(a==="r")mv(i,i+1);if(a==="x"){S[key].splice(i,1);draw()}if(a==="add"){S[key].push(b.dataset.n);draw()}});
+var inn=document.getElementById("inn");
+inn.addEventListener("dragstart",function(e){var t=e.target.closest(".t");if(!t)return;dragI=+t.dataset.i;t.classList.add("drag");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",dragI)});
+inn.addEventListener("dragover",function(e){var t=e.target.closest(".t");if(!t)return;e.preventDefault();inn.querySelectorAll(".over").forEach(function(x){x.classList.remove("over")});t.classList.add("over")});
+inn.addEventListener("drop",function(e){var t=e.target.closest(".t");if(!t||dragI===null)return;e.preventDefault();mv(dragI,+t.dataset.i);dragI=null});
+inn.addEventListener("dragend",function(){dragI=null;draw()});
+document.getElementById("copy").onclick=function(){var ta=document.getElementById("txt");ta.select();var done=function(){document.getElementById("ok").textContent="Copied. Now paste it into assets/gallery-order.js on GitHub."};
+if(navigator.clipboard){navigator.clipboard.writeText(ta.value).then(done,function(){document.execCommand("copy");done()})}else{document.execCommand("copy");done()}};
+document.getElementById("dl").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text()],{type:"text/javascript"}));a.download="gallery-order.js";a.click();document.getElementById("ok").textContent="Downloaded. Upload it into the assets folder on GitHub to replace the old one."};
+draw();
+</script></body></html>
