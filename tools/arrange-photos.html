@@ -43,9 +43,9 @@ function mv(i,j){if(j<0||j>=S[key].length)return;var a=S[key].splice(i,1)[0];S[k
 function draw(){
 document.getElementById("tabs").innerHTML=Object.keys(NAMES).map(function(k){return '<button class="'+(k===key?'on':'')+'" data-k="'+k+'">'+NAMES[k]+' ('+S[k].length+')</button>'}).join("");
 document.getElementById("h1").textContent="In the gallery: "+NAMES[key];
-var inn=document.getElementById("inn");inn.innerHTML=S[key].map(function(n,i){return '<div class="t" draggable="true" data-i="'+i+'"><img src="../assets/img/'+n+'.jpg" alt=""><span class="n">'+(i+1)+'</span><div class="bar"><button data-a="l" data-i="'+i+'" aria-label="Move earlier">&#8592;</button><button class="x" data-a="x" data-i="'+i+'" aria-label="Hide">&#10005;</button><button data-a="r" data-i="'+i+'" aria-label="Move later">&#8594;</button></div></div>'}).join("");
+var inn=document.getElementById("inn");inn.innerHTML=S[key].map(function(n,i){return '<div class="t" draggable="true" data-i="'+i+'"><img src="../assets/img/t/'+n+'.jpg" alt=""><span class="n">'+(i+1)+'</span><div class="bar"><button data-a="l" data-i="'+i+'" aria-label="Move earlier">&#8592;</button><button class="x" data-a="x" data-i="'+i+'" aria-label="Hide">&#10005;</button><button data-a="r" data-i="'+i+'" aria-label="Move later">&#8594;</button></div></div>'}).join("");
 var rest=ALL[key].filter(function(n){return S[key].indexOf(n)<0});
-document.getElementById("out").innerHTML=rest.map(function(n){return '<div class="t"><img src="../assets/img/'+n+'.jpg" alt=""><div class="bar"><button class="add" data-a="add" data-n="'+n+'">+ Add</button></div></div>'}).join("");
+document.getElementById("out").innerHTML=rest.map(function(n){return '<div class="t"><img src="../assets/img/t/'+n+'.jpg" alt=""><div class="bar"><button class="add" data-a="add" data-n="'+n+'">+ Add</button></div></div>'}).join("");
 document.getElementById("none").hidden=rest.length>0;
 document.getElementById("txt").value=text()}
 document.addEventListener("click",function(e){var t=e.target.closest("[data-k]");if(t){key=t.dataset.k;draw();return}
